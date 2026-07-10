@@ -59,14 +59,6 @@ class HiveService {
     await _notesBox.put(AppConstants.keyNotesList, notesJson);
   }
 
-  // --- Settings Box Helpers ---
-  bool getDarkMode() {
-    return _settingsBox.get(AppConstants.keyDarkMode, defaultValue: false);
-  }
-
-  Future<void> saveDarkMode(bool isEnabled) async {
-    await _settingsBox.put(AppConstants.keyDarkMode, isEnabled);
-  }
 
   // --- Appointment Box Helpers ---
   List<Map<String, dynamic>> getAppointments() {

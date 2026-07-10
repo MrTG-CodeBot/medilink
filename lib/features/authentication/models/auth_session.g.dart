@@ -16,7 +16,7 @@ _$AuthSessionImpl _$$AuthSessionImplFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$$AuthSessionImplToJson(_$AuthSessionImpl instance) =>
     <String, dynamic>{
-      'doctor': instance.doctor,
+      'doctor': instance.doctor.toJson(),
       'token': instance.token,
       'rememberMe': instance.rememberMe,
       'loginTime': instance.loginTime.toIso8601String(),

@@ -163,12 +163,28 @@ class WebRTCService {
     _updateStatus('Disconnected');
     
     // Stop tracks
-    _localStream?.getTracks().forEach((track) => track.stop());
-    _remoteStream?.getTracks().forEach((track) => track.stop());
+    try {
+      _localStream?.getTracks().forEach((track) => track.stop());
+    } catch (_) {}
+    try {
+      _remoteStream?.getTracks().forEach((track) => track.stop());
+    } catch (_) {}
+
+    // Dispose streams
+    try {
+      await _localStream?.dispose();
+    } catch (_) {}
+    try {
+      await _remoteStream?.dispose();
+    } catch (_) {}
     
     // Close connections
-    await _localPeerConnection?.close();
-    await _remotePeerConnection?.close();
+    try {
+      await _localPeerConnection?.close();
+    } catch (_) {}
+    try {
+      await _remotePeerConnection?.close();
+    } catch (_) {}
     
     _localPeerConnection = null;
     _remotePeerConnection = null;
@@ -176,12 +192,20 @@ class WebRTCService {
     _remoteStream = null;
 
     // Dispose srcObject bindings
-    localRenderer.srcObject = null;
-    remoteRenderer.srcObject = null;
+    try {
+      localRenderer.srcObject = null;
+    } catch (_) {}
+    try {
+      remoteRenderer.srcObject = null;
+    } catch (_) {}
     
     // Dispose renderers
-    localRenderer.dispose();
-    remoteRenderer.dispose();
+    try {
+      localRenderer.dispose();
+    } catch (_) {}
+    try {
+      remoteRenderer.dispose();
+    } catch (_) {}
   }
 
   void _updateStatus(String status) {

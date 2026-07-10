@@ -16,11 +16,9 @@ class AppConstants {
   static const String settingsBox = 'settingsBox';
   static const String appointmentBox = 'appointmentBox';
 
-  // Hive Keys
   static const String keyAuthSession = 'authSession';
   static const String keyRememberMe = 'rememberMe';
   static const String keySavedEmail = 'savedEmail';
-  static const String keyDarkMode = 'isDarkMode';
   static const String keyNotesList = 'notesList';
   static const String keyAppointmentsList = 'appointmentsList';
 

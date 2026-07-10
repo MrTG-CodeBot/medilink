@@ -9,13 +9,11 @@ import '../../appointment/providers/appointment_provider.dart';
 import '../../appointment/models/appointment.dart';
 import '../services/webrtc_service.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+
 class VideoCallScreen extends ConsumerStatefulWidget {
   final String appointmentId;
 
-  const VideoCallScreen({
-    super.key,
-    required this.appointmentId,
-  });
+  const VideoCallScreen({super.key, required this.appointmentId});
 
   @override
   ConsumerState<VideoCallScreen> createState() => _VideoCallScreenState();
@@ -23,17 +21,17 @@ class VideoCallScreen extends ConsumerStatefulWidget {
 
 class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
   late final WebRTCService _webrtcService;
-  
+
   bool _isPermissionGranted = false;
   bool _isConnecting = true;
   bool _isSimulatorMode = false;
-  
+
   // Audio/Video control states
   bool _isMuted = false;
   bool _isVideoOff = false;
   bool _isSpeakerOn = true;
   String _statusMessage = 'Connecting...';
-  
+
   // Timer States
   Timer? _callTimer;
   int _secondsElapsed = 0;
@@ -121,7 +119,7 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
           children: [
             Icon(Icons.warning_amber_rounded, color: AppColors.error),
             SizedBox(width: 8),
-            Text('Permissions Required'),
+            Expanded(child: Text('Permissions Required')),
           ],
         ),
         content: const Text(
@@ -140,26 +138,32 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
     );
   }
 
-  void _handleEndCall() {
-    // 1. Increment completed call counts in state
+  Future<void> _handleEndCall() async {
+    // 1. End call and release media resources synchronously/before popping
+    await _webrtcService.endCall();
+
+    // 2. Increment completed call counts in state
     ref.read(appointmentProvider.notifier).incrementCompletedCalls();
-    
-    // 2. Mark appointment as completed/confirmed (or keep status as confirmed, but we register the completion count)
-    // Optionally update status of the appointment to confirmed/completed
+
+    // 3. Mark appointment as completed/confirmed
     if (widget.appointmentId.isNotEmpty) {
-      ref.read(appointmentProvider.notifier).updateStatus(widget.appointmentId, AppointmentStatus.confirmed);
+      ref
+          .read(appointmentProvider.notifier)
+          .updateStatus(widget.appointmentId, AppointmentStatus.confirmed);
     }
-    
-    // 3. Pop Screen
-    context.pop();
-    
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Video call ended. Statistics updated.'),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+
+    // 4. Pop Screen
+    if (mounted) {
+      context.pop();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Video call ended. Statistics updated.'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -194,17 +198,8 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // 1. Fullscreen Remote Video View (WebRTC Loopback stream)
-          Positioned.fill(
-            child: _isVideoOff
-                ? _buildPlaceholderAvatar(appointment.patientName, isRemote: true)
-                : _isSimulatorMode
-                    ? _buildSimulatorPlaceholder(appointment.patientName)
-                    : RTCVideoView(
-                        _webrtcService.remoteRenderer,
-                        objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-                      ),
-          ),
+          // 1. Fullscreen Remote Video View (Simulated Patient Video/Feed)
+          Positioned.fill(child: _buildPatientVideoFeed(appointment)),
 
           // 2. Floating Pill: Timer and Status
           Positioned(
@@ -216,7 +211,10 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
               children: [
                 // Call status chip
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 6.h,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withOpacity(0.6),
                     borderRadius: BorderRadius.circular(100),
@@ -227,7 +225,9 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
                         width: 8.w,
                         height: 8.w,
                         decoration: BoxDecoration(
-                          color: _isConnecting ? AppColors.warning : AppColors.success,
+                          color: _isConnecting
+                              ? AppColors.warning
+                              : AppColors.success,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -246,7 +246,10 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
 
                 // Live timer pill
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 6.h,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withOpacity(0.6),
                     borderRadius: BorderRadius.circular(100),
@@ -278,12 +281,13 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
                 child: _isVideoOff
                     ? _buildPlaceholderAvatar('You', isRemote: false)
                     : _isSimulatorMode
-                        ? _buildSimulatorPreviewPlaceholder()
-                        : RTCVideoView(
-                            _webrtcService.localRenderer,
-                            mirror: true,
-                            objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-                          ),
+                    ? _buildSimulatorPreviewPlaceholder()
+                    : RTCVideoView(
+                        _webrtcService.localRenderer,
+                        mirror: true,
+                        objectFit:
+                            RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                      ),
               ),
             ),
           ),
@@ -298,7 +302,10 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
               decoration: BoxDecoration(
                 color: Colors.black.withOpacity(0.7),
                 borderRadius: BorderRadius.circular(30.r),
-                border: Border.all(color: Colors.white.withOpacity(0.12), width: 1),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.12),
+                  width: 1,
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -309,17 +316,21 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
                     isActive: !_isMuted,
                     onTap: () => _webrtcService.toggleMic(),
                   ),
-                  
+
                   // Camera toggle button
                   _buildControlCircleButton(
-                    icon: _isVideoOff ? Icons.videocam_off_rounded : Icons.videocam_rounded,
+                    icon: _isVideoOff
+                        ? Icons.videocam_off_rounded
+                        : Icons.videocam_rounded,
                     isActive: !_isVideoOff,
                     onTap: () => _webrtcService.toggleCamera(),
                   ),
 
                   // Speakerphone toggle button
                   _buildControlCircleButton(
-                    icon: _isSpeakerOn ? Icons.volume_up_rounded : Icons.volume_down_rounded,
+                    icon: _isSpeakerOn
+                        ? Icons.volume_up_rounded
+                        : Icons.volume_down_rounded,
                     isActive: _isSpeakerOn,
                     onTap: () => _webrtcService.toggleSpeaker(),
                   ),
@@ -367,7 +378,9 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
       child: Container(
         padding: EdgeInsets.all(12.w),
         decoration: BoxDecoration(
-          color: isActive ? Colors.white.withOpacity(0.15) : Colors.red.withOpacity(0.2),
+          color: isActive
+              ? Colors.white.withOpacity(0.15)
+              : Colors.red.withOpacity(0.2),
           shape: BoxShape.circle,
         ),
         child: Icon(
@@ -399,53 +412,6 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
     );
   }
 
-  Widget _buildSimulatorPlaceholder(String patientName) {
-    return Container(
-      color: const Color(0xff111827),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircleAvatar(
-              radius: 54.r,
-              backgroundColor: AppColors.primary.withOpacity(0.15),
-              child: Icon(
-                Icons.person_rounded,
-                size: 64.sp,
-                color: AppColors.primary,
-              ),
-            ),
-            SizedBox(height: 20.h),
-            Text(
-              patientName,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 6.h),
-            Text(
-              'Telehealth Consultation Feed',
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.6),
-                fontSize: 14.sp,
-              ),
-            ),
-            SizedBox(height: 24.h),
-            const SizedBox(
-              width: 150,
-              child: LinearProgressIndicator(
-                color: AppColors.primary,
-                backgroundColor: Color(0xff1f2937),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildSimulatorPreviewPlaceholder() {
     return Container(
       color: const Color(0xff1f2937),
@@ -470,6 +436,59 @@ class _VideoCallScreenState extends ConsumerState<VideoCallScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  static const Map<String, String> _patientPhotos = {
+    'apt_1':
+        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&auto=format&fit=crop&q=80', // Emma Wilson
+    'apt_2':
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&auto=format&fit=crop&q=80', // Liam Davis
+    'apt_3':
+        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&auto=format&fit=crop&q=80', // Sophia Miller
+    'apt_4':
+        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&auto=format&fit=crop&q=80', // Oliver Smith
+  };
+
+  Widget _buildPatientVideoFeed(Appointment appointment) {
+    final photoUrl = _patientPhotos[appointment.id];
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (photoUrl != null)
+          Image.network(
+            photoUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) =>
+                _buildPlaceholderAvatar(
+                  appointment.patientName,
+                  isRemote: true,
+                ),
+          )
+        else
+          _buildPlaceholderAvatar(appointment.patientName, isRemote: true),
+
+        // Ambient overlay to simulate active feed
+        Container(color: Colors.black.withOpacity(0.15)),
+
+        // Dark gradient overlay for UI controls readability
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withOpacity(0.6),
+                Colors.transparent,
+                Colors.transparent,
+                Colors.black.withOpacity(0.8),
+              ],
+              stops: const [0.0, 0.2, 0.7, 1.0],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
