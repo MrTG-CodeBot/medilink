@@ -1,9 +1,5 @@
 # 👨‍⚕️ CareSync - Telehealth Doctor Platform
 
-<p align="center">
-  <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300" alt="CareSync Logo" width="120" style="border-radius: 24px;"/>
-</p>
-
 <h2 align="center">CareSync</h2>
 
 <p align="center">
@@ -19,31 +15,6 @@
   <img src="https://img.shields.io/badge/WebRTC-Loopback-FF6F00?logo=webrtc&logoColor=white" alt="WebRTC Badge"/>
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS-green" alt="Platforms Badge"/>
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License Badge"/>
-</p>
-
----
-
-## 📸 Project Preview
-
-### Large Banner
-<p align="center">
-  <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1000" alt="CareSync Telehealth Banner" width="100%" style="border-radius: 12px;"/>
-</p>
-
-### App Screen Mockups
-<p align="center">
-  <table>
-    <tr>
-      <td width="33.3%"><p align="center">🔑 Login Screen</p><br/><img src="https://images.unsplash.com/photo-1509822929063-6b6cfc9b42f2?w=300" alt="Login Mockup" style="border-radius: 8px;"/></td>
-      <td width="33.3%"><p align="center">📊 Dashboard</p><br/><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=300" alt="Dashboard Mockup" style="border-radius: 8px;"/></td>
-      <td width="33.3%"><p align="center">📅 Appointment List</p><br/><img src="https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=300" alt="Appointment Mockup" style="border-radius: 8px;"/></td>
-    </tr>
-    <tr>
-      <td width="33.3%"><p align="center">📹 Video Consultation</p><br/><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=300" alt="Video Call Mockup" style="border-radius: 8px;"/></td>
-      <td width="33.3%"><p align="center">📝 Session Notes</p><br/><img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=300" alt="Session Notes Mockup" style="border-radius: 8px;"/></td>
-      <td width="33.3%"><p align="center">⚙️ Settings</p><br/><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=300" alt="Settings Mockup" style="border-radius: 8px;"/></td>
-    </tr>
-  </table>
 </p>
 
 ---
@@ -335,10 +306,3 @@ Follow these steps to verify all features:
 This project is licensed under the MIT License - see the LICENSE file for details.
 
 ---
-
-## 👤 Author
-
-**CareSync Developer**
-*   GitHub: [@developer](https://github.com/)
-*   LinkedIn: [Developer Profile](https://linkedin.com/)
-*   Email: [developer@caresync.com](mailto:developer@caresync.com)
